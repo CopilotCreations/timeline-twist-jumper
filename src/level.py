@@ -33,31 +33,67 @@ class Level:
         self.name = "Untitled Level"
 
     def get_active_timeline(self, timeline_name: str) -> Timeline:
-        """Get the timeline object by name."""
+        """Get the timeline object by name.
+
+        Args:
+            timeline_name: The name identifier of the timeline to retrieve.
+
+        Returns:
+            The Timeline object matching the given name. Returns timeline_b
+            if the name doesn't match TIMELINE_A.
+        """
         if timeline_name == TIMELINE_A:
             return self.timeline_a
         return self.timeline_b
 
     def get_both_timelines(self) -> Tuple[Timeline, Timeline]:
-        """Get both timelines."""
+        """Get both timelines.
+
+        Returns:
+            A tuple containing (timeline_a, timeline_b).
+        """
         return self.timeline_a, self.timeline_b
 
     def set_spawn_point(self, x: float, y: float) -> None:
-        """Set the player spawn point."""
+        """Set the player spawn point.
+
+        Args:
+            x: The x-coordinate of the spawn point.
+            y: The y-coordinate of the spawn point.
+        """
         self.spawn_point = (x, y)
 
     def set_goal(self, x: float, y: float, width: float = 50, height: float = 100) -> None:
-        """Set the level goal area."""
+        """Set the level goal area.
+
+        Args:
+            x: The x-coordinate of the goal area.
+            y: The y-coordinate of the goal area.
+            width: The width of the goal area in pixels. Defaults to 50.
+            height: The height of the goal area in pixels. Defaults to 100.
+        """
         self.goal_rect = pygame.Rect(x, y, width, height)
 
     def check_goal(self, player_rect: pygame.Rect) -> bool:
-        """Check if player has reached the goal."""
+        """Check if player has reached the goal.
+
+        Args:
+            player_rect: The player's collision rectangle.
+
+        Returns:
+            True if the player is colliding with the goal area, False otherwise.
+        """
         if self.goal_rect:
             return player_rect.colliderect(self.goal_rect)
         return False
 
     def update(self, dt: float = 1.0) -> None:
-        """Update all level objects."""
+        """Update all level objects.
+
+        Args:
+            dt: Delta time multiplier for frame-independent updates.
+                Defaults to 1.0.
+        """
         self.timeline_a.update(dt)
         self.timeline_b.update(dt)
 
@@ -79,7 +115,14 @@ class Level:
         self.camera_x = max(0, min(self.camera_x, self.width - SCREEN_WIDTH))
 
     def render_goal(self, surface: pygame.Surface, camera_x: float = 0) -> None:
-        """Render the goal area."""
+        """Render the goal area.
+
+        Draws a flag pole with a yellow flag to indicate the goal position.
+
+        Args:
+            surface: The pygame surface to render onto.
+            camera_x: The camera's x offset for scrolling. Defaults to 0.
+        """
         if not self.goal_rect:
             return
         
@@ -109,7 +152,15 @@ class LevelLoader:
 
     @staticmethod
     def create_demo_level() -> Level:
-        """Create a demonstration level with timeline mechanics."""
+        """Create a demonstration level with timeline mechanics.
+
+        Creates a level featuring ground platforms, timeline-specific platforms,
+        moving platforms, disappearing platforms, and various enemy types to
+        showcase the game's mechanics.
+
+        Returns:
+            A fully configured Level instance with demo content.
+        """
         level = Level(3000, SCREEN_HEIGHT)
         level.name = "Demo Level"
         level.set_spawn_point(100, 400)
@@ -199,7 +250,14 @@ class LevelLoader:
 
     @staticmethod
     def create_tutorial_level() -> Level:
-        """Create a simple tutorial level."""
+        """Create a simple tutorial level.
+
+        Creates a beginner-friendly level with full ground coverage and a
+        simple platform progression to teach timeline switching mechanics.
+
+        Returns:
+            A fully configured Level instance with tutorial content.
+        """
         level = Level(1500, SCREEN_HEIGHT)
         level.name = "Tutorial"
         level.set_spawn_point(100, 400)

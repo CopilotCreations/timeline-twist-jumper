@@ -28,13 +28,21 @@ class Renderer:
         self._init_fonts()
 
     def _init_fonts(self) -> None:
-        """Initialize fonts."""
+        """Initialize fonts for rendering text.
+
+        Initializes pygame font system and creates font objects for
+        regular and small text rendering.
+        """
         pygame.font.init()
         self.font = pygame.font.Font(None, 36)
         self.small_font = pygame.font.Font(None, 24)
 
     def clear(self, color: Tuple[int, int, int] = (30, 30, 40)) -> None:
-        """Clear the screen with a background color."""
+        """Clear the screen with a background color.
+
+        Args:
+            color: RGB tuple for the background color. Defaults to dark gray.
+        """
         self.screen.fill(color)
 
     def render_background(self, timeline: str, camera_x: float = 0) -> None:
@@ -86,7 +94,12 @@ class Renderer:
         level.render_goal(self.screen, camera_x)
 
     def render_player(self, player: Player, camera_x: float = 0) -> None:
-        """Render the player."""
+        """Render the player on screen.
+
+        Args:
+            player: The player object to render.
+            camera_x: Camera x offset for scrolling. Defaults to 0.
+        """
         player.render(self.screen, camera_x)
 
     def render_ui(
@@ -134,7 +147,11 @@ class Renderer:
                 y += 20
 
     def render_game_over(self) -> None:
-        """Render game over screen."""
+        """Render the game over screen.
+
+        Displays a semi-transparent overlay with "Game Over" text
+        and instructions to restart.
+        """
         overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 180))
         self.screen.blit(overlay, (0, 0))
@@ -148,7 +165,11 @@ class Renderer:
         self.screen.blit(restart_text, restart_rect)
 
     def render_victory(self) -> None:
-        """Render victory screen."""
+        """Render the victory screen.
+
+        Displays a semi-transparent overlay with "Level Complete!" text
+        and instructions to play again.
+        """
         overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 180))
         self.screen.blit(overlay, (0, 0))
@@ -162,7 +183,11 @@ class Renderer:
         self.screen.blit(restart_text, restart_rect)
 
     def render_pause(self) -> None:
-        """Render pause screen."""
+        """Render the pause screen.
+
+        Displays a semi-transparent overlay with "PAUSED" text
+        and instructions to resume.
+        """
         overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 150))
         self.screen.blit(overlay, (0, 0))
@@ -176,7 +201,11 @@ class Renderer:
         self.screen.blit(resume_text, resume_rect)
 
     def render_title_screen(self) -> None:
-        """Render the title screen."""
+        """Render the title screen.
+
+        Displays the game title, subtitle with game description,
+        and a prompt to start the game.
+        """
         self.clear((20, 20, 30))
         
         # Title
@@ -198,5 +227,9 @@ class Renderer:
         self.screen.blit(start_surface, start_rect)
 
     def flip(self) -> None:
-        """Update the display."""
+        """Update the display.
+
+        Flips the display buffer to show all rendered content.
+        Should be called once per frame after all rendering is complete.
+        """
         pygame.display.flip()

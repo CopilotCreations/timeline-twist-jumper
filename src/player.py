@@ -38,7 +38,11 @@ class Player:
 
     @property
     def rect(self) -> pygame.Rect:
-        """Get the player's collision rectangle."""
+        """Get the player's collision rectangle.
+
+        Returns:
+            pygame.Rect: A rectangle representing the player's collision bounds.
+        """
         return pygame.Rect(self.x, self.y, self.width, self.height)
 
     def move(self, direction: int) -> None:
@@ -81,7 +85,11 @@ class Player:
         return self.current_timeline
 
     def apply_gravity(self, dt: float = 1.0) -> None:
-        """Apply gravity to the player."""
+        """Apply gravity to the player.
+
+        Args:
+            dt: Delta time multiplier for frame-independent physics.
+        """
         if not self.on_ground:
             self.velocity_y += GRAVITY * dt
             if self.velocity_y > MAX_FALL_SPEED:
@@ -163,7 +171,11 @@ class Player:
             self.die()
 
     def die(self) -> None:
-        """Kill the player."""
+        """Kill the player.
+
+        Sets the player's alive status to False, preventing further updates
+        and rendering until respawn is called.
+        """
         self.alive = False
 
     def respawn(self, x: float, y: float) -> None:

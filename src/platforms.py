@@ -41,7 +41,11 @@ class Platform:
 
     @property
     def color(self) -> Tuple[int, int, int]:
-        """Get the platform color based on timeline."""
+        """Get the platform color based on timeline.
+
+        Returns:
+            Tuple[int, int, int]: RGB color tuple for the platform.
+        """
         if self._custom_color:
             return self._custom_color
         if self.timeline == TIMELINE_A:
@@ -51,19 +55,39 @@ class Platform:
         return GRAY
 
     def update(self, dt: float = 1.0) -> None:
-        """Update platform state (for subclasses)."""
+        """Update platform state (for subclasses).
+
+        Args:
+            dt: Delta time multiplier for frame-independent updates.
+        """
         pass
 
     def exists_in_timeline(self, timeline: str) -> bool:
-        """Check if platform exists in the given timeline."""
+        """Check if platform exists in the given timeline.
+
+        Args:
+            timeline: The timeline to check (TIMELINE_A, TIMELINE_B, or TIMELINE_BOTH).
+
+        Returns:
+            bool: True if the platform exists in the specified timeline.
+        """
         return self.timeline == TIMELINE_BOTH or self.timeline == timeline
 
     def get_rect(self) -> pygame.Rect:
-        """Get the collision rectangle."""
+        """Get the collision rectangle.
+
+        Returns:
+            pygame.Rect: The platform's collision rectangle.
+        """
         return self.rect
 
     def render(self, surface: pygame.Surface, camera_x: float = 0) -> None:
-        """Render the platform."""
+        """Render the platform.
+
+        Args:
+            surface: The pygame surface to render on.
+            camera_x: The camera's x offset for scrolling.
+        """
         draw_rect = pygame.Rect(
             self.x - camera_x,
             self.y,
@@ -113,7 +137,13 @@ class MovingPlatform(Platform):
         self.offset = 0
 
     def update(self, dt: float = 1.0) -> None:
-        """Update platform position."""
+        """Update platform position.
+
+        Moves the platform along its path and reverses direction at boundaries.
+
+        Args:
+            dt: Delta time multiplier for frame-independent updates.
+        """
         self.offset += self.speed * self.direction * dt
         
         if self.offset >= self.move_range[1]:
@@ -131,7 +161,11 @@ class MovingPlatform(Platform):
         self.rect = pygame.Rect(self.x, self.y, self.width, self.height)
 
     def get_velocity(self) -> Tuple[float, float]:
-        """Get the current velocity of the platform."""
+        """Get the current velocity of the platform.
+
+        Returns:
+            Tuple[float, float]: The (x, y) velocity of the platform.
+        """
         if self.vertical:
             return (0, self.speed * self.direction)
         return (self.speed * self.direction, 0)
@@ -172,13 +206,23 @@ class DisappearingPlatform(Platform):
         self.timer = 0
 
     def touch(self) -> None:
-        """Called when player touches the platform."""
+        """Called when player touches the platform.
+
+        Triggers the disappearing countdown if the platform is visible
+        and hasn't already been touched.
+        """
         if not self.touched and self.visible:
             self.touched = True
             self.timer = 0
 
     def update(self, dt: float = 1.0) -> None:
-        """Update platform state."""
+        """Update platform state.
+
+        Handles the disappearing and respawning timer logic.
+
+        Args:
+            dt: Delta time multiplier for frame-independent updates.
+        """
         if self.touched and self.visible:
             self.timer += dt
             if self.timer >= self.disappear_time:
@@ -192,13 +236,25 @@ class DisappearingPlatform(Platform):
                 self.timer = 0
 
     def exists_in_timeline(self, timeline: str) -> bool:
-        """Check if platform exists in the given timeline."""
+        """Check if platform exists in the given timeline.
+
+        Args:
+            timeline: The timeline to check (TIMELINE_A, TIMELINE_B, or TIMELINE_BOTH).
+
+        Returns:
+            bool: True if the platform is visible and exists in the specified timeline.
+        """
         if not self.visible:
             return False
         return super().exists_in_timeline(timeline)
 
     def render(self, surface: pygame.Surface, camera_x: float = 0) -> None:
-        """Render the platform with transparency when disappearing."""
+        """Render the platform with transparency when disappearing.
+
+        Args:
+            surface: The pygame surface to render on.
+            camera_x: The camera's x offset for scrolling.
+        """
         if not self.visible:
             return
         

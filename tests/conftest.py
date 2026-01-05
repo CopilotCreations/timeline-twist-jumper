@@ -17,7 +17,17 @@ _pygame_initialized = False
 
 
 def _safe_pygame_init():
-    """Safely initialize pygame, handling headless environments."""
+    """Safely initialize pygame, handling headless environments.
+
+    This function ensures pygame is initialized only once and handles
+    environments where a display is not available (e.g., CI/CD pipelines).
+
+    Returns:
+        None
+
+    Raises:
+        None: Exceptions from display initialization are silently caught.
+    """
     global _pygame_initialized
     if _pygame_initialized:
         return
@@ -36,14 +46,28 @@ def _safe_pygame_init():
 
 @pytest.fixture(scope="session", autouse=True)
 def init_pygame():
-    """Initialize pygame once for all tests."""
+    """Initialize pygame once for all tests.
+
+    This session-scoped fixture ensures pygame is initialized before any
+    tests run and remains initialized for the entire test session.
+
+    Yields:
+        None: Control is yielded to the test after pygame initialization.
+    """
     _safe_pygame_init()
     yield
 
 
 @pytest.fixture
 def mock_surface():
-    """Create a mock pygame surface for testing."""
+    """Create a mock pygame surface for testing.
+
+    This fixture provides a pygame Surface that can be used for rendering
+    tests without requiring actual display hardware.
+
+    Returns:
+        pygame.Surface: An 800x600 pixel surface for testing.
+    """
     import pygame
     _safe_pygame_init()
     return pygame.Surface((800, 600))

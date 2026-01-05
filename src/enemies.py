@@ -43,7 +43,13 @@ class Enemy:
 
     @property
     def color(self) -> Tuple[int, int, int]:
-        """Get enemy color based on timeline."""
+        """Get enemy color based on timeline.
+
+        Returns:
+            Tuple[int, int, int]: RGB color tuple. Returns custom color if set,
+                otherwise PURPLE for Timeline A, ORANGE for Timeline B,
+                or RED for both timelines.
+        """
         if self._custom_color:
             return self._custom_color
         if self.timeline == TIMELINE_A:
@@ -53,19 +59,43 @@ class Enemy:
         return RED
 
     def update(self, dt: float = 1.0) -> None:
-        """Update enemy state."""
+        """Update enemy state.
+
+        Updates the collision rectangle to match current position.
+
+        Args:
+            dt: Delta time multiplier for frame-independent updates.
+        """
         self.rect = pygame.Rect(self.x, self.y, self.width, self.height)
 
     def exists_in_timeline(self, timeline: str) -> bool:
-        """Check if enemy exists in the given timeline."""
+        """Check if enemy exists in the given timeline.
+
+        Args:
+            timeline: The timeline to check (TIMELINE_A, TIMELINE_B, or TIMELINE_BOTH).
+
+        Returns:
+            bool: True if the enemy is alive and exists in the specified timeline.
+        """
         return self.alive and (self.timeline == TIMELINE_BOTH or self.timeline == timeline)
 
     def get_rect(self) -> pygame.Rect:
-        """Get the collision rectangle."""
+        """Get the collision rectangle.
+
+        Returns:
+            pygame.Rect: The enemy's collision rectangle.
+        """
         return self.rect
 
     def render(self, surface: pygame.Surface, camera_x: float = 0) -> None:
-        """Render the enemy."""
+        """Render the enemy.
+
+        Draws the enemy rectangle with angry eyes on the given surface.
+
+        Args:
+            surface: The pygame surface to draw on.
+            camera_x: Camera X offset for scrolling.
+        """
         if not self.alive:
             return
         draw_rect = pygame.Rect(
@@ -123,7 +153,14 @@ class PatrolEnemy(Enemy):
         self.offset = 0
 
     def update(self, dt: float = 1.0) -> None:
-        """Update enemy position."""
+        """Update enemy position.
+
+        Moves the enemy back and forth within its patrol range.
+        Reverses direction when reaching patrol boundaries.
+
+        Args:
+            dt: Delta time multiplier for frame-independent movement.
+        """
         if not self.alive:
             return
             
@@ -175,7 +212,14 @@ class JumpingEnemy(Enemy):
         self.offset = 0
 
     def update(self, dt: float = 1.0) -> None:
-        """Update enemy position."""
+        """Update enemy position.
+
+        Moves the enemy up and down in a jumping motion.
+        Reverses direction when reaching jump height or ground level.
+
+        Args:
+            dt: Delta time multiplier for frame-independent movement.
+        """
         if not self.alive:
             return
             
@@ -204,11 +248,27 @@ class StationaryHazard(Enemy):
         timeline: str = TIMELINE_BOTH,
         color: Optional[Tuple[int, int, int]] = None
     ):
-        """Initialize a stationary hazard."""
+        """Initialize a stationary hazard.
+
+        Args:
+            x: X position.
+            y: Y position.
+            width: Hazard width.
+            height: Hazard height.
+            timeline: Which timeline(s) this hazard exists in.
+            color: Optional custom color. Defaults to gray.
+        """
         super().__init__(x, y, width, height, timeline, color or (192, 192, 192))
 
     def render(self, surface: pygame.Surface, camera_x: float = 0) -> None:
-        """Render spikes."""
+        """Render spikes.
+
+        Draws triangular spikes on the given surface.
+
+        Args:
+            surface: The pygame surface to draw on.
+            camera_x: Camera X offset for scrolling.
+        """
         if not self.alive:
             return
         

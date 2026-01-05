@@ -12,34 +12,54 @@ class TestTimeline:
     """Test Timeline class."""
 
     def test_initialization(self):
-        """Test timeline initializes correctly."""
+        """Test timeline initializes correctly.
+
+        Verifies that a new Timeline instance has the correct name
+        and empty collections for platforms and enemies.
+        """
         timeline = Timeline(TIMELINE_A)
         assert timeline.name == TIMELINE_A
         assert len(timeline.platforms) == 0
         assert len(timeline.enemies) == 0
 
     def test_initialization_timeline_a_active(self):
-        """Test Timeline A is active by default."""
+        """Test Timeline A is active by default.
+
+        Verifies that Timeline A starts in an active state when initialized.
+        """
         timeline = Timeline(TIMELINE_A)
         assert timeline.active
 
     def test_initialization_timeline_b_inactive(self):
-        """Test Timeline B is inactive by default."""
+        """Test Timeline B is inactive by default.
+
+        Verifies that Timeline B starts in an inactive state when initialized.
+        """
         timeline = Timeline(TIMELINE_B)
         assert not timeline.active
 
     def test_tint_color_timeline_a(self):
-        """Test tint color for Timeline A."""
+        """Test tint color for Timeline A.
+
+        Verifies that Timeline A has a valid RGBA tint color tuple.
+        """
         timeline = Timeline(TIMELINE_A)
         assert len(timeline.tint_color) == 4  # RGBA
 
     def test_tint_color_timeline_b(self):
-        """Test tint color for Timeline B."""
+        """Test tint color for Timeline B.
+
+        Verifies that Timeline B has a valid RGBA tint color tuple.
+        """
         timeline = Timeline(TIMELINE_B)
         assert len(timeline.tint_color) == 4  # RGBA
 
     def test_add_platform(self):
-        """Test adding a platform."""
+        """Test adding a platform.
+
+        Verifies that a platform can be added to a timeline and is
+        stored in the platforms collection.
+        """
         timeline = Timeline(TIMELINE_A)
         platform = Platform(0, 0, 100, 20)
         timeline.add_platform(platform)
@@ -47,7 +67,11 @@ class TestTimeline:
         assert platform in timeline.platforms
 
     def test_add_enemy(self):
-        """Test adding an enemy."""
+        """Test adding an enemy.
+
+        Verifies that an enemy can be added to a timeline and is
+        stored in the enemies collection.
+        """
         timeline = Timeline(TIMELINE_A)
         enemy = Enemy(0, 0)
         timeline.add_enemy(enemy)
@@ -55,7 +79,12 @@ class TestTimeline:
         assert enemy in timeline.enemies
 
     def test_get_active_platforms_matching(self):
-        """Test getting active platforms that match timeline."""
+        """Test getting active platforms that match timeline.
+
+        Verifies that get_active_platforms returns only platforms that
+        belong to the current timeline or TIMELINE_BOTH, excluding
+        platforms from other timelines.
+        """
         timeline = Timeline(TIMELINE_A)
         platform_a = Platform(0, 0, 100, 20, timeline=TIMELINE_A)
         platform_b = Platform(100, 0, 100, 20, timeline=TIMELINE_B)
@@ -71,7 +100,11 @@ class TestTimeline:
         assert platform_both in active
 
     def test_get_active_enemies_matching(self):
-        """Test getting active enemies that match timeline."""
+        """Test getting active enemies that match timeline.
+
+        Verifies that get_active_enemies returns only enemies that
+        belong to the current timeline, excluding enemies from other timelines.
+        """
         timeline = Timeline(TIMELINE_A)
         enemy_a = Enemy(0, 0, timeline=TIMELINE_A)
         enemy_b = Enemy(100, 0, timeline=TIMELINE_B)
@@ -84,7 +117,11 @@ class TestTimeline:
         assert enemy_b not in active
 
     def test_update(self):
-        """Test update updates all objects."""
+        """Test update updates all objects.
+
+        Verifies that calling update on the timeline updates all moving
+        platforms and patrolling enemies by changing their offsets.
+        """
         timeline = Timeline(TIMELINE_A)
         moving = MovingPlatform(100, 100, 50, 20, move_range=(-50, 50), speed=10)
         patrol = PatrolEnemy(100, 100, patrol_range=(-50, 50), speed=5)
@@ -101,7 +138,11 @@ class TestTimeline:
         assert patrol.offset != initial_enemy_offset
 
     def test_check_platform_collision(self):
-        """Test platform collision detection."""
+        """Test platform collision detection.
+
+        Verifies that check_platform_collision returns the colliding
+        platform when a rect overlaps it, and None when there is no collision.
+        """
         timeline = Timeline(TIMELINE_A)
         platform = Platform(100, 100, 100, 20, timeline=TIMELINE_A)
         timeline.add_platform(platform)
@@ -117,7 +158,11 @@ class TestTimeline:
         assert result is None
 
     def test_check_platform_collision_inactive_timeline(self):
-        """Test collision ignores platforms from other timeline."""
+        """Test collision ignores platforms from other timeline.
+
+        Verifies that platforms belonging to a different timeline are
+        not considered for collision detection.
+        """
         timeline = Timeline(TIMELINE_A)
         platform = Platform(100, 100, 100, 20, timeline=TIMELINE_B)
         timeline.add_platform(platform)
@@ -127,7 +172,11 @@ class TestTimeline:
         assert result is None
 
     def test_check_enemy_collision(self):
-        """Test enemy collision detection."""
+        """Test enemy collision detection.
+
+        Verifies that check_enemy_collision returns the colliding
+        enemy when a rect overlaps it, and None when there is no collision.
+        """
         timeline = Timeline(TIMELINE_A)
         enemy = Enemy(100, 100, timeline=TIMELINE_A)
         timeline.add_enemy(enemy)
@@ -143,7 +192,11 @@ class TestTimeline:
         assert result is None
 
     def test_get_platforms_at_y(self):
-        """Test getting platforms at a specific Y position."""
+        """Test getting platforms at a specific Y position.
+
+        Verifies that get_platforms_at_y returns only platforms whose
+        Y coordinate matches the specified value.
+        """
         timeline = Timeline(TIMELINE_A)
         platform1 = Platform(0, 100, 100, 20, timeline=TIMELINE_A)
         platform2 = Platform(100, 100, 100, 20, timeline=TIMELINE_A)
@@ -159,7 +212,14 @@ class TestTimeline:
         assert platform2 in at_100
 
     def test_render(self, mock_surface):
-        """Test render doesn't crash."""
+        """Test render doesn't crash.
+
+        Verifies that the render method executes without errors for both
+        active and inactive timeline states.
+
+        Args:
+            mock_surface: A pytest fixture providing a mock pygame surface.
+        """
         timeline = Timeline(TIMELINE_A)
         platform = Platform(50, 100, 100, 20, timeline=TIMELINE_A)
         enemy = Enemy(150, 100, timeline=TIMELINE_A)
@@ -171,7 +231,11 @@ class TestTimeline:
         timeline.render(mock_surface, camera_x=0, is_active=False)
 
     def test_clear(self):
-        """Test clear removes all objects."""
+        """Test clear removes all objects.
+
+        Verifies that calling clear on the timeline removes all platforms
+        and enemies from their respective collections.
+        """
         timeline = Timeline(TIMELINE_A)
         timeline.add_platform(Platform(0, 0, 100, 20))
         timeline.add_enemy(Enemy(0, 0))
